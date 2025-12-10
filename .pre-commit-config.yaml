@@ -1,0 +1,44 @@
+default_install_hook_types:
+  # Mandatory to install both pre-commit and pre-push hooks (see https://pre-commit.com/#top_level-default_install_hook_types)
+  # Add new hook types here to ensure automatic installation when running `pre-commit install`
+  - pre-commit
+  - pre-push
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v4.3.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-toml
+      - id: check-yaml
+        exclude: '\.template\.yml$'
+      - id: check-json
+      - id: check-added-large-files
+      - id: check-merge-conflict
+      - id: detect-private-key
+
+  - repo: local
+    hooks:
+      - id: format-fix
+        name: Formatting (ruff)
+        entry: uv run ruff format
+        pass_filenames: false
+        language: system
+        types: [python]
+        stages: [pre-commit]
+
+      - id: lint-fix
+        name: Linting fix (ruff)
+        entry: uv run ruff check
+        pass_filenames: false
+        language: system
+        types: [python]
+        stages: [pre-commit]
+
+      - id: type-check
+        name: Type checking (mypy)
+        entry: uv run mypy . --exclude "eval/output|eval/tests"
+        pass_filenames: false
+        language: system
+        types: [python]
+        stages: [pre-commit]
